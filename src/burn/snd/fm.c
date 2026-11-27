@@ -3931,6 +3931,7 @@ void YM2610BUpdateOne(int num, INT16 **buffer, int length)
 static void YM2610_postload(void)
 {
 	int num , r;
+	unsigned int pan[6*2];
 
 	FM_IS_POSTLOADING = 1;
 
@@ -3953,12 +3954,17 @@ static void YM2610_postload(void)
 				OPNWriteReg(&F2610->OPN,r|0x100,F2610->REGS[r|0x100]);
 			}
 		/* FB / CONNECT , L / R / AMS / PMS */
+		/* the pan masks come from the state: rewriting 0xb4/0xb5 below would recompute them
+		   from REGS, which lack the reset's 0xc0 writes, so a channel the game never panned
+		   would load muted where the saved run had it on both sides */
+		memcpy(pan, F2610->OPN.pan, sizeof(pan));
 		for(r=0xb0;r<0xb6;r++)
 			if((r&3) != 3)
 			{
 				OPNWriteReg(&F2610->OPN,r,F2610->REGS[r]);
 				OPNWriteReg(&F2610->OPN,r|0x100,F2610->REGS[r|0x100]);
 			}
+		memcpy(F2610->OPN.pan, pan, sizeof(pan));
 		/* FM channels */
 		/*FM_channel_postload(F2610->CH,6);*/
 
@@ -4006,6 +4012,13 @@ static void YM2610_save_state(void)
 		state_save_register_UINT32(statename, num, "lfo_inc" , &F2610->OPN.lfo_inc , 1);
 		state_save_register_UINT32(statename, num, "eg_cnt" , &F2610->OPN.eg_cnt , 1);
 		state_save_register_UINT32(statename, num, "eg_timer" , &F2610->OPN.eg_timer , 1);
+		/* the 3-slot mode's per-slot fnums (the LFO's vibrato reads them) and the channels' pan
+		   masks (as the YM2612 saves them): YM2610_postload's register loops skip 0xa8-0xae
+		   and stop before 0xb6/0x1b6, so without them FM channels 3 and 6 (the second and
+		   fourth the YM2610 outputs) would play with their reset pan after a load (the postload
+		   keeps these across its 0xb4/0xb5 rewrites) */
+		state_save_register_UINT32(statename, num, "slot3bfn" , F2610->OPN.SL3.block_fnum, 3);
+		state_save_register_UINT32(statename, num, "pan" , F2610->OPN.pan , 6*2);
 
 		state_save_register_UINT8 (statename, num, "arrivedFlag", &F2610->adpcm_arrivedEndAddress , 1);
 		/* rythm(ADPCMA) */
