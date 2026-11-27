@@ -46,7 +46,7 @@ struct MSM6295Struct {
 	bool bIsCommand;
 	INT32 nSampleInfo;
 
-	// Not scanned.
+	// Not scanned, except nFractionalPosition (MSM6295Scan).
 	INT32 nVolume;
 	INT32 nOutputDir;
 	INT32 nSampleRate;
@@ -157,6 +157,12 @@ void MSM6295Scan(INT32 , INT32 *)
 	{
 		ScanVar(&MSM6295[nChip], STRUCT_SIZE_HELPER(struct MSM6295Struct, nSampleInfo), "MSM6295 Chip");
 		SCAN_VAR(nMSM6295Status[nChip]);
+		// The render position and the samples it interpolates between. Without them a
+		// loaded state ends samples, and so changes the status the sound CPU reads, at
+		// points that depend on the history before the load.
+		SCAN_VAR(MSM6295[nChip].nFractionalPosition);
+		SCAN_VAR(nPreviousSample[nChip]);
+		SCAN_VAR(nCurrentSample[nChip]);
 	}
 }
 
