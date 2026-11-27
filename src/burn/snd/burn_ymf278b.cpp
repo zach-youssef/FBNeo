@@ -319,9 +319,19 @@ void BurnYMF278BScan(INT32 nAction, INT32* pnMin)
 
 	ymf278b_scan(nAction, pnMin);
 
-	if (nAction & ACB_WRITE && ~nAction & ACB_RUNAHEAD) {
-		nYMF278BPosition = 0;
-		nFractionalPosition = 0;
-		memset(pBuffer, 0, 4096 * 2 * sizeof(INT16));
+	// The render position and the samples BurnYMF278BUpdate() carries into the next frame.
+	// Clearing them on a load (as before) made a loaded state render as many samples as the
+	// chip had already produced over again, so its phase drifted from the run that saved it.
+	if (nAction & ACB_DRIVER_DATA) {
+		SCAN_VAR(nYMF278BPosition);
+		SCAN_VAR(nFractionalPosition);
+		{
+			struct BurnArea ba;
+			memset(&ba, 0, sizeof(ba));
+			ba.Data = pBuffer;
+			ba.nLen = 4096 * 2 * sizeof(INT16);
+			ba.szName = "YMF278B carried samples";
+			BurnAcb(&ba);
+		}
 	}
 }
