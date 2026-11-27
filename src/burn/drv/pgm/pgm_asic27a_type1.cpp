@@ -1534,10 +1534,39 @@ static void puzzli2_asic27a_sim_command(UINT8 command)
 	}
 }
 
+static INT32 puzzli2_sim_scan(INT32 nAction, INT32 *pnMin)
+{
+	asic27a_sim_scan(nAction, pnMin);
+
+	if (nAction & ACB_DRIVER_DATA) {
+		SCAN_VAR(stage);
+		SCAN_VAR(tableoffs);
+		SCAN_VAR(tableoffs2);
+		SCAN_VAR(entries_left);
+		SCAN_VAR(currentcolumn);
+		SCAN_VAR(currentrow);
+		SCAN_VAR(num_entries);
+		SCAN_VAR(full_entry);
+		SCAN_VAR(prev_tablloc);
+		SCAN_VAR(numbercolumns);
+		SCAN_VAR(depth);
+		SCAN_VAR(m_row_bitmask);
+		SCAN_VAR(hackcount);
+		SCAN_VAR(hackcount2);
+		SCAN_VAR(hack_47_value);
+		SCAN_VAR(hack_31_table_offset);
+		SCAN_VAR(p2_31_retcounter);
+		SCAN_VAR(command_31_write_type);
+		SCAN_VAR(level_structure);
+	}
+
+	return 0;
+}
+
 void install_protection_asic27a_puzzli2()
 {
 	pPgmResetCallback = asic27a_sim_reset;
-	pPgmScanCallback = asic27a_sim_scan;
+	pPgmScanCallback = puzzli2_sim_scan;
 	asic27a_sim_command = puzzli2_asic27a_sim_command;
 
 	SekOpen(0);
