@@ -1855,6 +1855,8 @@ static INT32 DrvScan(INT32 nAction, INT32 *pnMin)
 
 		SCAN_VAR(bVBlank);
 
+		PsikyoSpriteScan(nAction, pnMin);
+
 		switch (PsikyoHardwareVersion) {
 			case PSIKYO_HW_SAMURAIA:
 				case PSIKYO_HW_GUNBIRD: {

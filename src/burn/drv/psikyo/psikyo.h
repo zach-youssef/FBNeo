@@ -38,6 +38,7 @@ extern UINT8* PsikyoTileRAM[3];
 INT32 PsikyoSpriteInit(INT32 nROMSize);
 void PsikyoSpriteExit();
 INT32 PsikyoSpriteBuffer();
+void PsikyoSpriteScan(INT32 nAction, INT32* pnMin);
 INT32 PsikyoSpriteRender(INT32 nLowPriority, INT32 nHighPriority);
 
 extern UINT8* PsikyoSpriteROM;

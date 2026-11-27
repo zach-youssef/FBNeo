@@ -303,6 +303,26 @@ INT32 PsikyoSpriteRender(INT32 nLowPriority, INT32 nHighPriority)
 	return 0;
 }
 
+void PsikyoSpriteScan(INT32 nAction, INT32* pnMin)
+{
+	// The sprite lists PsikyoSpriteBuffer() copies out of sprite RAM at each vblank, and which
+	// PsikyoSpriteRender() draws two frames later. Without them the first two frames after a
+	// load draw the lists the process last buffered (none, in a fresh process) instead of the
+	// ones the saved run had.
+	if (nAction & ACB_DRIVER_DATA) {
+		struct BurnArea ba;
+		memset(&ba, 0, sizeof(ba));
+		ba.Data = pSpriteLists;
+		ba.nLen = 0x0800 * sizeof(PsikyoSprite);
+		ba.szName = "Psikyo sprite lists";
+		BurnAcb(&ba);
+
+		SCAN_VAR(nFrame);
+		SCAN_VAR(nFirstSprites);
+		SCAN_VAR(nLastSprites);
+	}
+}
+
 INT32 PsikyoSpriteBuffer()
 {
 	UINT16* pSprite;
