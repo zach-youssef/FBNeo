@@ -1311,6 +1311,7 @@ INT32 pgmScan(INT32 nAction,INT32 *pnMin)
 		clear_opposite.scan();
 
 		SCAN_VAR(nPgmCurrentBios);
+		SCAN_VAR(nCyclesDone);
 
 		SCAN_VAR(nSoundlatch);
 		SCAN_VAR(bSoundlatchRead);
