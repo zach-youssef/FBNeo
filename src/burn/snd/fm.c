@@ -3980,6 +3980,13 @@ static void YM2610_save_state(void)
 		state_save_register_UINT8 (statename, num, "slot3kc" , F2610->OPN.SL3.kcode, 3);
 		/* address register1 */
 		state_save_register_UINT8 (statename, num, "addr_A1" , &F2610->addr_A1, 1);
+		/* LFO and envelope generator counters (as the YM2203 saves them): without them a
+		   loaded state steps every envelope and the LFO from another phase than the run that
+		   saved it, so the chip's output and slot state drift from that run's */
+		state_save_register_UINT32(statename, num, "lfo_cnt" , &F2610->OPN.lfo_cnt , 1);
+		state_save_register_UINT32(statename, num, "lfo_inc" , &F2610->OPN.lfo_inc , 1);
+		state_save_register_UINT32(statename, num, "eg_cnt" , &F2610->OPN.eg_cnt , 1);
+		state_save_register_UINT32(statename, num, "eg_timer" , &F2610->OPN.eg_timer , 1);
 
 		state_save_register_UINT8 (statename, num, "arrivedFlag", &F2610->adpcm_arrivedEndAddress , 1);
 		/* rythm(ADPCMA) */
