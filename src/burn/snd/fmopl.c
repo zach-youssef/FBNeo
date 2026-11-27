@@ -2632,6 +2632,26 @@ void FMOPLScan(INT32 nType, INT32 which, INT32 nAction, INT32 *pnMin)
 			SCAN_VAR(DELTAT->prev_acc);
 			SCAN_VAR(DELTAT->adpcmd);
 			SCAN_VAR(DELTAT->adpcml);
+			// The rest of what YM_DELTAT_savestate() saves for the YM2608/YM2610's ADPCM-B unit:
+			// the registers, the sample's start, end and limit addresses, its step and volume,
+			// and the data latches. Without them a state loaded into a fresh process continues
+			// the sample that was playing with the reset step, volume and end address (all 0),
+			// so it is silent and stops at another address than in the saved run, and the busy
+			// flag the sound CPU polls reads from another history.
+			SCAN_VAR(DELTAT->reg);
+			SCAN_VAR(DELTAT->step);
+			SCAN_VAR(DELTAT->start);
+			SCAN_VAR(DELTAT->limit);
+			SCAN_VAR(DELTAT->end);
+			SCAN_VAR(DELTAT->delta);
+			SCAN_VAR(DELTAT->volume);
+			SCAN_VAR(DELTAT->now_data);
+			SCAN_VAR(DELTAT->CPU_data);
+			SCAN_VAR(DELTAT->control2);
+			SCAN_VAR(DELTAT->portshift);
+			SCAN_VAR(DELTAT->DRAMportshift);
+			SCAN_VAR(DELTAT->memread);
+			SCAN_VAR(DELTAT->PCM_BSY);
 		}
 #endif
 
