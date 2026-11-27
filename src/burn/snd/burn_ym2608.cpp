@@ -415,5 +415,18 @@ void BurnYM2608Scan(INT32 nAction, INT32* pnMin)
 	if (nAction & ACB_DRIVER_DATA) {
 		SCAN_VAR(nYM2608Position);
 		SCAN_VAR(nAY8910Position);
+		// The resampling position and the samples YM2608UpdateResample() carries into the
+		// next frame, which go with the positions above: without them a loaded state ends its
+		// first frames at other sample counts than the run that saved it, and the chip's
+		// phase (and anything timed by rendered samples) drifts from that run's.
+		SCAN_VAR(nFractionalPosition);
+		{
+			struct BurnArea ba;
+			memset(&ba, 0, sizeof(ba));
+			ba.Data = pBuffer;
+			ba.nLen = 4096 * 6 * sizeof(INT16);
+			ba.szName = "YM2608 carried samples";
+			BurnAcb(&ba);
+		}
 	}
 }
