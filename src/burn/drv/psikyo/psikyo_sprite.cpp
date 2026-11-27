@@ -317,9 +317,12 @@ void PsikyoSpriteScan(INT32 nAction, INT32* pnMin)
 		ba.szName = "Psikyo sprite lists";
 		BurnAcb(&ba);
 
-		SCAN_VAR(nFrame);
-		SCAN_VAR(nFirstSprites);
-		SCAN_VAR(nLastSprites);
+		// Unique names, so a host can find these areas by name (game-transformer-harness's
+		// sprite labels, see retro_memory.cpp): the data, lengths and order SCAN_VAR gave
+		// them are unchanged, and savestates hold only those.
+		ScanVar(&nFrame, sizeof(nFrame), "Psikyo sprite list index");
+		ScanVar(nFirstSprites, sizeof(nFirstSprites), "Psikyo sprite list starts");
+		ScanVar(nLastSprites, sizeof(nLastSprites), "Psikyo sprite list ends");
 	}
 }
 
