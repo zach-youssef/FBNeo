@@ -2411,6 +2411,9 @@ static bool retro_load_game_common()
 		// Expose Ram for cheevos/cheats support
 		CheevosInit();
 
+		// Named state areas for game-transformer-harness (retro_memory.cpp)
+		GthAreaInit();
+
 		// Loading minimal savestate (handle some machine settings)
 #if defined(BUILD_NEOGEO) || defined(BUILD_PCE)
 		snprintf_nowarn (g_autofs_path, sizeof(g_autofs_path), "%s%cfbneo%c%s.fs", g_save_dir, PATH_DEFAULT_SLASH_C(), PATH_DEFAULT_SLASH_C(), (IsCDGame() ? CDInfo_GamePrefix() : BurnDrvGetText(DRV_NAME)));

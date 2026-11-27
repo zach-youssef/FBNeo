@@ -214,6 +214,66 @@ size_t retro_get_memory_size(unsigned id)
 	return id == RETRO_MEMORY_SYSTEM_RAM ? nMainRamSize : 0;
 }
 
+// game-transformer-harness: a private environment command (RETRO_ENVIRONMENT_PRIVATE, which
+// libretro.h reserves for frontend/core-private extensions) hands the frontend a lookup of
+// the driver's named state areas, the ones BurnAcb sees when a savestate is taken. The
+// harness reads a board's buffered sprite list through it as a training label. A frontend
+// that doesn't know the command answers false, and nothing else changes.
+static const char* pszGthAreaName = NULL;
+static const void* pGthAreaData = NULL;
+static size_t nGthAreaSize = 0;
+static INT32 nGthAreaMatches = 0;
+
+static int GthAreaAcb(BurnArea *pba)
+{
+	if (pba->szName && strcmp(pba->szName, pszGthAreaName) == 0) {
+		if (nGthAreaMatches == 0) {
+			pGthAreaData = pba->Data;
+			nGthAreaSize = pba->nLen;
+		}
+		nGthAreaMatches++;
+	}
+	return 0;
+}
+
+// Finds the area named `name`: false when no area or more than one has that name. The scan
+// passes neither ACB_READ nor ACB_WRITE, as CheevosInit's does, so it copies nothing and
+// changes no state. Areas whose data is allocated at driver init (as the sprite lists are)
+// stay valid until the game is unloaded.
+static bool GthGetArea(const char *name, const void **data, size_t *size)
+{
+	if (nBurnDrvActive == ~0U || name == NULL || data == NULL || size == NULL)
+		return false;
+
+	pszGthAreaName = name;
+	pGthAreaData = NULL;
+	nGthAreaSize = 0;
+	nGthAreaMatches = 0;
+
+	// Restore the callback, as retro_pgm2_cards.cpp does: a stray BurnAcb call mustn't
+	// reach GthAreaAcb with no name to compare.
+	INT32 (__cdecl *prev_burn_acb)(struct BurnArea*) = BurnAcb;
+	INT32 nMin = 0;
+	BurnAcb = GthAreaAcb;
+	BurnAreaScan(ACB_FULLSCAN, &nMin);
+	BurnAcb = prev_burn_acb;
+	pszGthAreaName = NULL;
+
+	if (nGthAreaMatches != 1)
+		return false;
+	*data = pGthAreaData;
+	*size = nGthAreaSize;
+	return true;
+}
+
+void GthAreaInit()
+{
+	struct gth_area_interface iface;
+	iface.version = GTH_AREA_INTERFACE_VERSION;
+	iface.get_area = GthGetArea;
+	environ_cb(GTH_ENVIRONMENT_SET_AREA_INTERFACE, &iface);
+}
+
 // Savestates support
 #define SS_CONTEXT_NUM 5
 static UINT8 *pStateBuffer;
