@@ -236,6 +236,18 @@ void BurnMD2612Scan(INT32 nAction, INT32* pnMin)
 		SCAN_VAR(nMD2612Position);
 		// ym2612 core has internal timers, we need to scan this to keep determinism
 		SCAN_VAR(nFractionalPosition);
+		// The samples MD2612UpdateResample() carries into the next frame (the 4 it
+		// interpolates over and the extra ones already rendered), which go with the
+		// positions above: without them the first frame after a load interpolates over
+		// the samples of the history before the load, not the ones the saved run had.
+		{
+			struct BurnArea ba;
+			memset(&ba, 0, sizeof(ba));
+			ba.Data = pBuffer;
+			ba.nLen = 4096 * 2 * nNumChips * sizeof(INT16);
+			ba.szName = "MD2612 carried samples";
+			BurnAcb(&ba);
+		}
 
 		if (nAction & ACB_WRITE) {
 			MDYM2612LoadContext();
