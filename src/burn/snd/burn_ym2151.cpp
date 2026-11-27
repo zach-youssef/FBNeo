@@ -373,6 +373,20 @@ void BurnYM2151Scan(INT32 nAction, INT32 *pnMin)
 	}
 
 	SCAN_VAR(nBurnCurrentYM2151Register);
+	// The render position and the samples BurnYM2151Render() carries into the next frame.
+	// Without them a loaded state renders as many samples as the history before the load
+	// left over, and drivers that time the YM2151's IRQ by rendered samples (no BurnTimer)
+	// run their sound CPU differently after a load than in the run that saved the state.
+	SCAN_VAR(nYM2151Position);
+	SCAN_VAR(nFractionalPosition);
+	{
+		struct BurnArea ba;
+		memset(&ba, 0, sizeof(ba));
+		ba.Data = pBuffer;
+		ba.nLen = 4 * 4096 * sizeof(INT16);
+		ba.szName = "YM2151 carried samples";
+		BurnAcb(&ba);
+	}
 
 	BurnYM2151Scan_int(nAction); // Scan the YM2151's internal registers
 
