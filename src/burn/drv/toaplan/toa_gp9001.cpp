@@ -31,6 +31,8 @@ UINT8* GP9001RAM[2];
 UINT16* GP9001Reg[2];
 
 UINT8* GP9001Pointer[2];
+
+INT32 nToaPreviousScanline = 0;
 UINT32 GP9001PointerCfg[2];
 INT32 GP9001Regnum[2];
 
@@ -493,6 +495,8 @@ INT32 ToaInitGP9001(INT32 n)
 		nMode = n;
 	}
 
+	nToaPreviousScanline = 0;
+
 	if (n > 1) {
 		nControllers = 2;
 	} else {
@@ -624,6 +628,9 @@ INT32 ToaScanGP9001(INT32 nAction, INT32* pnMin)
 		SCAN_VAR(GP9001PointerCfg);
 		SCAN_VAR(GP9001Regnum);
 		SCAN_VAR(GP9001TileBank);
+		// Games poll the scanline register until its new-line bit is set, so how long
+		// that takes after a load depends on the scanline last read before it.
+		SCAN_VAR(nToaPreviousScanline);
 		if (nAction & ACB_WRITE) {
 			for (INT32 i = 0; i < nControllers; i++) {
 				//bprintf(0, _T("ncontrgp9001: %X\n"), i);

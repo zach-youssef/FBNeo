@@ -90,6 +90,9 @@ extern UINT32 GP9001TileBank[8];
 extern UINT8* GP9001RAM[2];
 extern UINT16* GP9001Reg[2];
 
+// The scanline ToaScanlineRegister() last returned (saved in savestates by ToaScanGP9001)
+extern INT32 nToaPreviousScanline;
+
 extern INT32 nSpriteXOffset, nSpriteYOffset, nSpritePriority;
 
 extern INT32 nLayer0XOffset, nLayer0YOffset, nLayer0Priority;
@@ -169,7 +172,6 @@ inline static UINT16 ToaVBlankRegister()
 
 inline static UINT16 ToaScanlineRegister()
 {
-	static INT32 nPreviousScanline;
 	UINT16 nFlags = 0xFE00;
 	INT32 nCurrentScanline = (SekCurrentScanline() + 1) % 262;
 
@@ -181,8 +183,8 @@ inline static UINT16 ToaScanlineRegister()
 	}
 #endif
 
-	if (nCurrentScanline != nPreviousScanline) {
-		nPreviousScanline = nCurrentScanline;
+	if (nCurrentScanline != nToaPreviousScanline) {
+		nToaPreviousScanline = nCurrentScanline;
 		nFlags &= ~0x8000;
 
 //		bprintf(PRINT_NORMAL, _T("  - line %3i, PC 0x%08X\n"), nCurrentScanline, SekGetPC(-1));
