@@ -34,6 +34,8 @@ static UINT16 highlatch_to_68k;
 static UINT16 lowlatch_to_68k;
 
 static UINT32 arm_counter;
+static UINT8 kovsh_68k_bank; // 4 in 1 bootleg's 68k ROM bank at 100000-4fffff
+static UINT8 kovsh_overlay_mapped; // share RAM overlay at 4f0000 still mapped (the bank write maps ROM over it)
 
 static inline void pgm_cpu_sync()
 {
@@ -59,7 +61,9 @@ static void __fastcall kovsh_asic27a_write_word(UINT32 address, UINT16 data)
 
 		case 8: // support 4 in 1 bootleg's 68k banking
 			if (nPGM68KROMLen == 0x1000000) {
-				SekMapMemory(PGM68KROM + (data & 3) * 0x400000, 0x100000, 0x4fffff, MAP_ROM);
+				kovsh_68k_bank = data & 3;
+				kovsh_overlay_mapped = 0;
+				SekMapMemory(PGM68KROM + kovsh_68k_bank * 0x400000, 0x100000, 0x4fffff, MAP_ROM);
 			}
 		return;
 	}
@@ -165,6 +169,18 @@ static INT32 kovsh_asic27aScan(INT32 nAction, INT32 *)
 		SCAN_VAR(lowlatch_to_68k);
 
 		SCAN_VAR(arm_counter);
+		SCAN_VAR(kovsh_68k_bank);
+		SCAN_VAR(kovsh_overlay_mapped);
+	}
+
+	if (nAction & ACB_WRITE) {
+		if (nPGM68KROMLen == 0x1000000) {
+			SekOpen(0);
+			SekMapMemory(PGM68KROM + kovsh_68k_bank * 0x400000, 0x100000, 0x4fffff, MAP_ROM);
+			if (kovsh_overlay_mapped) // rebuild the map as the live run has it
+				SekMapMemory(PGMARMShareRAM, 0x4f0000, 0x4f001f|0x3ff, MAP_ROM);
+			SekClose();
+		}
 	}
 
  	return 0;
@@ -174,6 +190,9 @@ void install_protection_asic27a_kovsh()
 {
 	pPgmScanCallback = kovsh_asic27aScan;
 	pPgmResetCallback = reset_kovsh_asic27a;
+
+	kovsh_68k_bank = 0; // pgmInit maps bank 0 before this
+	kovsh_overlay_mapped = 1;
 
 	SekOpen(0);
 	SekMapMemory(PGMARMShareRAM,	0x4f0000, 0x4f001f|0x3ff, MAP_ROM); // This is a 32 byte overlay at 4f0000, it is NOT WRITEABLE! (68k Page size in FBN is 1024 byte)
@@ -509,6 +528,9 @@ void install_protection_asic27a_kovshp()
 {
 	pPgmScanCallback = kovsh_asic27aScan;
 
+	kovsh_68k_bank = 0;
+	kovsh_overlay_mapped = 1;
+
 	SekOpen(0);
 	SekMapMemory(PGMARMShareRAM,	0x4f0000, 0x4f001f | 0x3ff, MAP_ROM);
 
@@ -603,6 +625,9 @@ static void __fastcall kovgsyx_asic27a_write_word(UINT32 address, UINT16 data)
 void install_protection_asic27a_kovgsyx()
 {
 	pPgmScanCallback = kovsh_asic27aScan;
+
+	kovsh_68k_bank = 0;
+	kovsh_overlay_mapped = 1;
 
 	// asic responds 880000 as default response, this expects 910000, hack it out in the program
 	{
