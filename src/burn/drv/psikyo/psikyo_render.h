@@ -105,9 +105,12 @@
  #endif
 #endif
 
+// Each pixel that reaches pTransDraw also records who drew it in PsikyoOwnerPlane, at the
+// same offset (see psikyo.h).
 #define PLOTPIXEL(a, b) if (TESTCOLOUR(b) && TESTZBUF(a)) {			\
    	WRITEZBUF(a);														\
    	((UINT16*)pTileRow)[a] = (UINT16)(b + pTilePalette);	\
+   	PsikyoOwnerPlane[((UINT16*)pTileRow - pTransDraw) + (a)] = nPsikyoOwner;	\
  }
 
 // For decorating the function name

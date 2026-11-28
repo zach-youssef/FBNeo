@@ -45,6 +45,8 @@ static void PsikyoRenderLayer(INT32 nLayer)
 
 	UINT32 LayerPalette = (nLayer ? 0x0C00 : 0x0800);
 
+	nPsikyoOwner = PSIKYO_OWNER_LAYER + nLayer;
+
 	nTileBank = PsikyoTileBank[nLayer];
 
 	mx = nLayerXSize[(PsikyoLayerAttrib[nLayer] & 0xC0) >> 6];
@@ -205,6 +207,7 @@ INT32 PsikyoTileRender()
 	}
 
 	BurnTransferClear((PsikyoLayerAttrib[0] & 0x08) ? 0x800 : 0x80f);
+	memset(PsikyoOwnerPlane, 0, 320 * 224 * sizeof(UINT16));	// PSIKYO_OWNER_BACKDROP
 
 	for (nPriority = 1; nPriority < 4; nPriority++) {
 

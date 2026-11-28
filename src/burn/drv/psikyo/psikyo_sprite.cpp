@@ -31,6 +31,9 @@ static UINT8* pTileData8;
 static UINT32 pTilePalette;
 
 static UINT16* pZBuffer = NULL;
+
+UINT16* PsikyoOwnerPlane = NULL;
+UINT16 nPsikyoOwner = PSIKYO_OWNER_BACKDROP;
 static UINT16* pZTile;
 
 static INT32 *pXZoomInfo, *pYZoomInfo;
@@ -119,6 +122,8 @@ INT32 PsikyoSpriteRender(INT32 nLowPriority, INT32 nHighPriority)
 		if ((pBuffer->priority & nPriorityMask) == 0) {
 			continue;
 		}
+
+		nPsikyoOwner = (UINT16)(1 + nCurrentZPos);
 
 		nTileXPos = pBuffer->x;
 		nTileYPos = pBuffer->y;
@@ -323,6 +328,16 @@ void PsikyoSpriteScan(INT32 nAction, INT32* pnMin)
 		ScanVar(&nFrame, sizeof(nFrame), "Psikyo sprite list index");
 		ScanVar(nFirstSprites, sizeof(nFirstSprites), "Psikyo sprite list starts");
 		ScanVar(nLastSprites, sizeof(nLastSprites), "Psikyo sprite list ends");
+
+		// Only in scans that copy nothing (ACB_READ and ACB_WRITE both clear), as a host's
+		// lookup by name is: savestates, which always pass one of them, keep their layout.
+		if ((nAction & (ACB_READ | ACB_WRITE)) == 0) {
+			memset(&ba, 0, sizeof(ba));
+			ba.Data = PsikyoOwnerPlane;
+			ba.nLen = 320 * 224 * sizeof(UINT16);
+			ba.szName = "Psikyo owner plane";
+			BurnAcb(&ba);
+		}
 	}
 }
 
@@ -432,6 +447,7 @@ void PsikyoSpriteExit()
 	BurnFree(PsikyoSpriteAttrib);
 	BurnFree(pSpriteLists);
 	BurnFree(pZBuffer);
+	BurnFree(PsikyoOwnerPlane);
 
 	return;
 }
@@ -466,6 +482,16 @@ INT32 PsikyoSpriteInit(INT32 nROMSize)
 
 	memset(pZBuffer, 0, 320 * 224 * sizeof(UINT16));
 	nZOffset = 0;
+
+	if (PsikyoOwnerPlane) {
+		BurnFree(PsikyoOwnerPlane);
+	}
+	PsikyoOwnerPlane = (UINT16*)BurnMalloc(320 * 224 * sizeof(UINT16));
+	if (PsikyoOwnerPlane == NULL) {
+		PsikyoSpriteExit();
+		return 1;
+	}
+	memset(PsikyoOwnerPlane, 0, 320 * 224 * sizeof(UINT16));
 
 	for (nSpriteAddressMask = 1; nSpriteAddressMask < nROMSize; nSpriteAddressMask <<= 1) {}
 	nSpriteAddressMask--;

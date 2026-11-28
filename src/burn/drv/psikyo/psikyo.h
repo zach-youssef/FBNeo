@@ -44,3 +44,15 @@ INT32 PsikyoSpriteRender(INT32 nLowPriority, INT32 nHighPriority);
 extern UINT8* PsikyoSpriteROM;
 extern UINT8* PsikyoSpriteRAM;
 extern UINT8* PsikyoSpriteLUT;
+
+// Owner plane (game-transformer-harness's sprite masks): for each pixel of pTransDraw (320 x
+// 224), who drew the colour it ends the frame with. PSIKYO_OWNER_BACKDROP where only
+// PsikyoTileRender()'s clear reached it, 1 + the entry's index in the sprite list drawn for
+// a sprite, PSIKYO_OWNER_LAYER + n for tilemap layer n. Every pixel the renderers write to
+// pTransDraw sets it (PLOTPIXEL in psikyo_render.h), so it follows priority and the sprite
+// z-buffer exactly. Not saved: it is rebuilt by each drawn frame. A host reads it as the
+// area "Psikyo owner plane" (PsikyoSpriteScan, retro_memory.cpp).
+#define PSIKYO_OWNER_BACKDROP 0x0000
+#define PSIKYO_OWNER_LAYER 0xFF00
+extern UINT16* PsikyoOwnerPlane;
+extern UINT16 nPsikyoOwner;
